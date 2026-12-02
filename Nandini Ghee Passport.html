@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure Ghee · Digital Product Passport | StableDPP (Sample)</title>
+<style>
+  :root{
+    --navy:#123C2C; --green:#23836B; --green-2:#2FA584; --light-green:#E8F5EF;
+    --bg:#F5F7F5; --text:#24332C; --muted:#69766F; --border:#DDE5DF; --white:#fff;
+    --amber:#B7791F; --amber-bg:#FDF5E6; --red:#B23B3B;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+  .container{max-width:780px;margin:0 auto;padding:20px 16px 40px}
+  .mono{font-family:var(--mono)}
+  button{font:inherit;cursor:pointer}
+
+  /* Header */
+  header{background:var(--navy);color:#fff;padding:16px 20px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{font-size:20px;font-weight:700}
+  .brand small{display:block;font-size:12px;font-weight:400;color:#B9D8CB}
+  .lang{display:flex;background:rgba(255,255,255,.1);border-radius:20px;padding:3px}
+  .lang button{background:none;border:0;color:#B9D8CB;padding:4px 10px;border-radius:16px;font-size:12px}
+  .lang button.on{background:#fff;color:var(--navy);font-weight:700}
+
+  /* Verification strip */
+  .verify{background:#0E2F22;color:#CFE8DD;padding:10px 20px;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:#4ADE9C;box-shadow:0 0 0 3px rgba(74,222,156,.2)}
+  .verify .link{color:#9FD6BF;word-break:break-all}
+
+  /* Hero */
+  .hero{background:#fff;padding:24px;border:1px solid var(--border);border-top:0;border-radius:0 0 16px 16px}
+  .hero-top{display:grid;grid-template-columns:120px 1fr;gap:20px;align-items:center;margin-bottom:14px}
+  .pack{margin:0;background:var(--light-green);border-radius:14px;padding:10px;text-align:center}
+  .pack img{width:100%;height:120px;object-fit:contain;display:block}
+  .pack-fallback{display:none;width:100%;height:120px}
+  .pack figcaption{font-size:10px;color:var(--muted);margin-top:4px}
+  @media (max-width:560px){.hero-top{grid-template-columns:90px 1fr;gap:14px}.pack img,.pack-fallback{height:90px}}
+  .eyebrow{color:var(--green);font-size:12px;font-weight:700;letter-spacing:1.5px}
+  h1{margin:6px 0;font-size:30px;color:var(--navy)}
+  .subtitle{color:var(--muted);margin:0 0 14px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--light-green);color:var(--navy);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600}
+  .chip.amber{background:var(--amber-bg);color:var(--amber)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+  .field{border-bottom:1px solid var(--border);padding-bottom:12px}
+  .label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .value{font-weight:600;overflow-wrap:anywhere}
+
+  /* Freshness bar */
+  .fresh{margin-top:20px}
+  .bar{height:8px;background:var(--border);border-radius:8px;overflow:hidden;margin-top:6px}
+  .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--green-2))}
+  .fresh-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+
+  /* Authenticity */
+  .auth{margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:#FAFCFA;border:1px solid var(--border);border-radius:12px;padding:14px}
+  .shield{width:40px;height:40px;border-radius:10px;background:var(--light-green);display:grid;place-items:center;font-size:20px}
+  .auth p{margin:0;font-size:14px}
+  .auth small{color:var(--muted)}
+
+  /* Role tabs */
+  .tabs{display:flex;gap:6px;margin:20px 0 0;overflow-x:auto;padding-bottom:2px}
+  .tab{border:1px solid var(--border);background:#fff;color:var(--muted);padding:8px 14px;border-radius:20px;font-size:13px;white-space:nowrap}
+  .tab.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+  .role-note{font-size:12px;color:var(--muted);margin:8px 2px 0}
+
+  section{background:#fff;margin-top:16px;padding:24px;border:1px solid var(--border);border-radius:16px}
+  section[hidden]{display:none}
+  h2{font-size:20px;color:var(--navy);margin:0 0 6px}
+  .section-sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:10px;background:var(--light-green);color:var(--green);margin-left:6px;vertical-align:middle}
+
+  /* Timeline */
+  .timeline{position:relative;padding-left:28px}
+  .timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:#B8D9CA}
+  .event{position:relative;margin-bottom:22px}
+  .event:last-child{margin-bottom:0}
+  .event::before{content:"";position:absolute;left:-27px;top:5px;width:12px;height:12px;background:var(--green);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--green)}
+  .event h3{margin:0 0 2px;font-size:15px}
+  .event p{margin:0;color:var(--muted);font-size:14px}
+  .proof{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:var(--green);background:var(--light-green);border:0;border-radius:8px;padding:3px 8px}
+  .proof .mono{color:var(--navy)}
+  .yield{font-size:12px;color:var(--navy);font-weight:700}
+
+  /* Tree */
+  .tree{font-size:14px}
+  .node{border:1px solid var(--border);border-radius:10px;margin:6px 0;background:#FAFCFA}
+  .node > .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;width:100%;background:none;border:0;text-align:left;color:inherit}
+  .node .kids{padding:0 0 6px 18px;border-left:2px dashed #CFE3D9;margin-left:16px;display:none}
+  .node.open > .kids{display:block}
+  .node .caret{display:inline-block;width:14px;transition:transform .15s;color:var(--green)}
+  .node.open > .row .caret{transform:rotate(90deg)}
+  .node .lvl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block}
+  .node .qty{font-size:12px;color:var(--navy);font-weight:700;white-space:nowrap}
+  .leaf{padding:8px 12px;font-size:13px;color:var(--muted)}
+
+  /* Quality */
+  .qtable{width:100%;border-collapse:collapse;font-size:14px}
+  .qtable th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--border)}
+  .qtable td{padding:10px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+  .meter{height:6px;background:var(--border);border-radius:6px;overflow:hidden;width:90px}
+  .meter span{display:block;height:100%;background:var(--green)}
+  .pass{color:var(--green);font-weight:700;font-size:12px}
+
+  /* Cards */
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .card{background:var(--light-green);padding:14px;border-radius:12px}
+  .card strong{display:block;font-size:22px;color:var(--navy)}
+  .card small{color:var(--muted);font-size:12px}
+
+  /* Cold chain chart */
+  .chart{width:100%;height:auto;display:block;margin-top:8px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:12px;height:3px;background:var(--green);vertical-align:middle;margin-right:4px}
+  .legend i.band{height:8px;background:#E3F1EA}
+
+  /* Certificates */
+  .certs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cert{border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+  .cert .ic{width:34px;height:34px;border-radius:8px;background:var(--light-green);display:grid;place-items:center;flex:none}
+  .cert b{display:block;font-size:14px;color:var(--navy)}
+  .cert small{color:var(--muted);font-size:12px}
+
+  /* Ledger */
+  .ledger{background:#0E2F22;color:#CFE8DD;border-radius:12px;padding:16px;font-size:12px}
+  .ledger .lrow{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .ledger .lrow:last-child{border-bottom:0}
+  .ledger .k{color:#8FB8A6}
+  .ledger .v{font-family:var(--mono);word-break:break-all;color:#fff}
+  .btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
+  .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--border)}
+  .verify-result{font-size:13px;margin-top:10px;min-height:20px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+  /* Recall + feedback */
+  .ok-banner{display:flex;gap:10px;align-items:center;background:var(--light-green);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--navy)}
+
+  details{border:1px solid var(--border);border-radius:12px;margin-top:10px;overflow:hidden}
+  summary{padding:14px 16px;cursor:pointer;font-weight:600;color:var(--navy);background:#FAFCFA}
+  .details-content{padding:14px 16px;border-top:1px solid var(--border);font-size:14px}
+  .details-content p{margin:0 0 6px}
+
+  .footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 8px}
+  .sample-flag{display:inline-block;background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:11px;padding:3px 8px;border-radius:8px;letter-spacing:.4px}
+
+  @media (max-width:560px){
+    .container{padding:12px}
+    .hero,section{padding:18px}
+    h1{font-size:25px}
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .certs{grid-template-columns:1fr}
+    .ledger .lrow{grid-template-columns:1fr}
+    .qtable .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="brand">StableDPP<small data-i18n="dpp">Digital Product Passport</small></div>
+    <div class="lang" role="group" aria-label="Language">
+      <button class="on" data-lang="en">EN</button>
+      <button data-lang="kn">ಕನ್ನಡ</button>
+    </div>
+  </header>
+  <div class="verify">
+    <span class="dot" aria-hidden="true"></span>
+    <span><b data-i18n="verified">Verified passport</b> · GS1 Digital Link</span>
+    <span class="link mono">id.stabledpp.com/01/08900000000000/10/PK-0915-L2-04</span>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <div class="hero">
+    <div class="hero-top">
+      <figure class="pack">
+        <!-- Replace with the client's official pack shot, e.g. assets/nandini-ghee-500g.png -->
+        <img src="assets/nandini-ghee-500g.png" alt="Nandini Pure Ghee 500 g pack"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <svg class="pack-fallback" viewBox="0 0 120 150" aria-label="Product image placeholder">
+          <rect x="30" y="10" width="60" height="18" rx="4" fill="#123C2C"/>
+          <rect x="22" y="26" width="76" height="112" rx="14" fill="#F3D98B" stroke="#D9B85A" stroke-width="2"/>
+          <rect x="30" y="60" width="60" height="44" rx="6" fill="#fff" opacity=".92"/>
+          <text x="60" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#123C2C">GHEE</text>
+          <text x="60" y="95" text-anchor="middle" font-size="9" fill="#69766F">500 g</text>
+        </svg>
+        <figcaption>Pack image</figcaption>
+      </figure>
+      <div>
+        <div class="eyebrow">NANDINI · DAIRY PRODUCT</div>
+        <h1 data-i18n="title">Pure Ghee</h1>
+        <p class="subtitle">500 g · Desi Ghee · Cow milk</p>
+      </div>
+    </div>
+
+    <div class="chips">
+      <span class="chip">✓ <span data-i18n="released">Quality released</span></span>
+      <span class="chip">⛓ <span data-i18n="anchored">Anchored on ledger</span></span>
+      <span class="chip">🛈 <span data-i18n="norecall">No active recall</span></span>
+    </div>
+
+    <div class="grid">
+      <div class="field"><span class="label" data-i18n="batch">Batch number</span><span class="value mono">PK-0915-L2-04</span></div>
+      <div class="field"><span class="label" data-i18n="mfd">Manufacturing date</span><span class="value">15 Sep 2026</span></div>
+      <div class="field"><span class="label" data-i18n="exp">Expiry date</span><span class="value">15 Sep 2027</span></div>
+      <div class="field"><span class="label" data-i18n="loc">Manufacturing location</span><span class="value">Bangalore Main Dairy</span></div>
+    </div>
+
+    <div class="fresh">
+      <span class="label" data-i18n="shelf">Shelf life</span>
+      <div class="bar"><span id="freshBar" style="width:0%"></span></div>
+      <div class="fresh-meta"><span id="freshUsed">—</span><span id="freshLeft">—</span></div>
+    </div>
+
+    <div class="auth">
+      <div class="shield" aria-hidden="true">🛡</div>
+      <div>
+        <p><b>Authentic pack.</b> This code was issued for this batch and its pattern matches a genuine pack.</p>
+        <small>Scanned 3 times · first scan Bengaluru, 2 Oct 2026 · unusual scan patterns are flagged automatically</small>
+      </div>
+    </div>
+
+    <!-- Role tabs -->
+    <div class="tabs" role="tablist" aria-label="View as">
+      <button class="tab on" data-role="consumer" role="tab">Consumer</button>
+      <button class="tab" data-role="retailer" role="tab">Retailer</button>
+      <button class="tab" data-role="regulator" role="tab">Regulator</button>
+      <button class="tab" data-role="internal" role="tab">Dairy QA (internal)</button>
+    </div>
+    <p class="role-note" id="roleNote">Consumer view: the essentials. Sign-in unlocks deeper records for trade, regulators and internal teams.</p>
+  </div>
+
+  <!-- ============ PRODUCTION JOURNEY ============ -->
+  <section data-roles="consumer retailer regulator internal">
+    <h2>Production journey</h2>
+    <p class="section-sub">Every step is a signed event written to the ledger when it happens, not typed in afterwards.</p>
+    <div class="timeline">
+      <div class="event">
+        <h3>01 · Milk collection</h3>
+        <p>38 village societies · 6 tankers · 12–13 Sep 2026</p>
+        <p>≈ 47,000 L cow milk received at Bangalore Main Dairy</p>
+        <button class="proof" data-tx="0x7a1c…e94b">⛓ <span class="mono">0x7a1c…e94b</span></button>
+      </div>
+      <div class="event">
+        <h3>02 · Cream processing</h3>
+        <p>4,970 kg cream · 40% fat</p>
+        <p>Pasteurisation, cooling and ripening</p>
+        <button class="proof" data-tx="0x3f08…12ad">⛓ <span class="mono">0x3f08…12ad</span></button>
+      </div>
+      <div class="event">
+        <h3>03 · Butter manufacturing</h3>
+        <p>Butter lot BUT-0914-01 · 2,400.66 kg</p>
+        <button class="proof" data-tx="0x91be…7c30">⛓ <span class="mono">0x91be…7c30</span></button>
+      </div>
+      <div class="event">
+        <h3>04 · Ghee manufacturing</h3>
+        <p>Ghee tank GT-03-0914 · 1,986.50 kg</p>
+        <p class="yield">Butter → ghee yield 82.7%</p>
+        <button class="proof" data-tx="0xc4d2…0b5e">⛓ <span class="mono">0xc4d2…0b5e</span></button>
+      </div>
+      <div class="event">
+        <h3>05 · Quality testing</h3>
+        <p>9 parameters tested · released by QA on 15 Sep 2026</p>
+        <button class="proof" data-tx="0x5e77…a1f9">⛓ <span class="mono">0x5e77…a1f9</span></button>
+      </div>
+      <div class="event">
+        <h3>06 · Packing</h3>
+        <p>Batch PK-0915-L2-04 · Line 2 · 3,960 × 500 g packs</p>
+        <button class="proof" data-tx="0x08af…d6e1">⛓ <span class="mono">0x08af…d6e1</span></button>
+      </div>
+      <div class="event">
+        <h3>07 · Dispatch &amp; distribution</h3>
+        <p>Bangalore depot → 42 retail outlets · cold chain monitored</p>
+        <button class="proof" data-tx="0xb3e9…44c7">⛓ <span class="mono">0xb3e9…44c7</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TRACEABILITY TREE ============ -->
+  <section data-roles="consumer retailer regulator internal">
+    <h2>Trace this batch to its source <span class="tag">INTERACTIVE</span></h2>
+    <p class="section-sub">Tap a step to go one level back toward the farm. Farmers are shown as counts to protect their privacy.</p>
+
+    <div class="tree" id="tree"></div>
+  </section>
+
+  <!-- ============ FARMER IMPACT ============ -->
+  <section data-roles="consumer regulator internal">
+    <h2>Behind this batch</h2>
+    <p class="section-sub">The people and places that produced the milk.</p>
+    <div class="cards">
+      <div class="card"><span class="label">Farmers</span><strong>2,140</strong><small>supplied milk</small></div>
+      <div class="card"><span class="label">Societies</span><strong>38</strong><small>village co-ops</small></div>
+      <div class="card"><span class="label">Avg distance</span><strong>34 km</strong><small>farm to dairy</small></div>
+      <div class="card"><span class="label">Farmer payment</span><strong>10 days</strong><small>payment cycle</small></div>
+      <div class="card"><span class="label">Women members</span><strong>41%</strong><small>of suppliers</small></div>
+      <div class="card"><span class="label">Districts</span><strong>4</strong><small>Bengaluru region</small></div>
+    </div>
+  </section>
+
+  <!-- ============ QUALITY ============ -->
+  <section data-roles="consumer retailer regulator internal">
+    <h2>Quality information</h2>
+    <p class="section-sub">Results from the batch's lab record. Each one is checked against its specification limit.</p>
+    <table class="qtable">
+      <thead><tr><th>Parameter</th><th>Result</th><th class="hide-sm">vs limit</th><th>Status</th></tr></thead>
+      <tbody id="qbody"></tbody>
+    </table>
+    <p class="label" style="margin-top:14px">Sample values and limits for illustration. In production they come from approved lab records and the applicable FSSAI / Agmark standard.</p>
+  </section>
+
+  <!-- ============ COLD CHAIN ============ -->
+  <section data-roles="retailer regulator internal">
+    <h2>Storage &amp; transit conditions <span class="tag">IoT</span></h2>
+    <p class="section-sub">Temperature logged from packing to the retail depot.</p>
+    <svg class="chart" viewBox="0 0 700 180" role="img" aria-label="Temperature chart, steady within the allowed band">
+      <rect x="40" y="40" width="640" height="70" fill="#E3F1EA"/>
+      <g font-size="11" fill="#69766F">
+        <text x="4" y="44">30°C</text><text x="4" y="114">20°C</text><text x="4" y="164">15°C</text>
+      </g>
+      <line x1="40" y1="160" x2="680" y2="160" stroke="#DDE5DF"/>
+      <polyline id="tempLine" fill="none" stroke="#23836B" stroke-width="2.5" stroke-linejoin="round" points=""/>
+      <g font-size="11" fill="#69766F">
+        <text x="40" y="176">Packing</text><text x="270" y="176">Warehouse</text><text x="470" y="176">Transit</text><text x="610" y="176">Depot</text>
+      </g>
+    </svg>
+    <div class="legend"><span><i></i>Recorded temperature</span><span><i class="band"></i>Allowed band (sample)</span><span>0 excursions</span></div>
+  </section>
+
+  <!-- ============ SUSTAINABILITY ============ -->
+  <section data-roles="consumer retailer regulator internal">
+    <h2>Footprint &amp; packaging</h2>
+    <p class="section-sub">Estimated per 500 g pack, calculated from this batch's process data.</p>
+    <div class="cards">
+      <div class="card"><span class="label">Carbon</span><strong>4.8 kg</strong><small>CO₂e (est.)</small></div>
+      <div class="card"><span class="label">Water</span><strong>310 L</strong><small>processing (est.)</small></div>
+      <div class="card"><span class="label">Energy</span><strong>22% solar</strong><small>plant energy mix</small></div>
+    </div>
+    <details>
+      <summary>Packaging &amp; disposal</summary>
+      <div class="details-content">
+        <p><b>Container:</b> PET jar, recyclable (code 1)</p>
+        <p><b>Cap:</b> PP, recyclable (code 5)</p>
+        <p><b>How to dispose:</b> empty and rinse, then put in dry waste for recycling.</p>
+        <p><b>EPR:</b> registered under plastic waste producer responsibility (sample).</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ CERTIFICATES ============ -->
+  <section data-roles="consumer retailer regulator internal">
+    <h2>Certificates &amp; reports</h2>
+    <p class="section-sub">Every document is hash-linked. Changing a file breaks its proof.</p>
+    <div class="certs">
+      <div class="cert"><div class="ic">📄</div><div><b>FSSAI licence</b><small>Lic. no. ••••••••••1234 · valid</small></div></div>
+      <div class="cert"><div class="ic">🏷</div><div><b>Agmark grading</b><small>Grade: Special (sample)</small></div></div>
+      <div class="cert"><div class="ic">🧪</div><div><b>Batch lab report</b><small>QA-PK-0915-L2-04.pdf · signed</small></div></div>
+      <div class="cert"><div class="ic">🏭</div><div><b>ISO 22000 (FSMS)</b><small>Plant certificate (sample)</small></div></div>
+    </div>
+  </section>
+
+  <!-- ============ RETAILER / REGULATOR EXTRAS ============ -->
+  <section data-roles="retailer internal">
+    <h2>Trade information</h2>
+    <p class="section-sub">For distributors and retailers.</p>
+    <div class="grid" style="margin-top:0">
+      <div class="field"><span class="label">GTIN</span><span class="value mono">08900000000000</span></div>
+      <div class="field"><span class="label">Case configuration</span><span class="value">20 × 500 g</span></div>
+      <div class="field"><span class="label">Storage</span><span class="value">Cool, dry place · below 30°C</span></div>
+      <div class="field"><span class="label">Stock in your outlet</span><span class="value">36 packs from this batch</span></div>
+    </div>
+  </section>
+
+  <section data-roles="regulator internal">
+    <h2>Recall readiness</h2>
+    <p class="section-sub">If an issue is found, every affected pack and outlet can be identified in seconds.</p>
+    <div class="ok-banner">✓ No recall or hold on batch PK-0915-L2-04 · last checked live</div>
+    <div class="cards" style="margin-top:12px">
+      <div class="card"><span class="label">Packs produced</span><strong>3,960</strong><small>500 g units</small></div>
+      <div class="card"><span class="label">Outlets reached</span><strong>42</strong><small>traceable</small></div>
+      <div class="card"><span class="label">Time to trace</span><strong>&lt; 5 s</strong><small>pack → farm</small></div>
+    </div>
+  </section>
+
+  <section data-roles="internal">
+    <h2>Process records <span class="tag">INTERNAL</span></h2>
+    <p class="section-sub">Linked from plant systems (SCADA, LIMS, ERP).</p>
+    <details>
+      <summary>Butter source batches</summary>
+      <div class="details-content">
+        <p><b>Butter lot:</b> BUT-0914-01 · 2,400.66 kg</p>
+        <p><b>Boxes consumed:</b> 96 × 25 kg (box IDs BX-0914-001 → BX-0914-096)</p>
+      </div>
+    </details>
+    <details>
+      <summary>Cream processing records</summary>
+      <div class="details-content">
+        <p><b>Cream batch:</b> CRD-0914-01 · 4,970 kg · 40.0% fat</p>
+        <p><b>Pasteurisation:</b> 85°C for 15 s (SCADA log)</p>
+        <p><b>Ripening:</b> 16 h at 10°C</p>
+      </div>
+    </details>
+    <details>
+      <summary>Ghee clarification</summary>
+      <div class="details-content">
+        <p><b>Tank:</b> GT-03-0914 · clarification at 110–115°C</p>
+        <p><b>Settling:</b> 4 h · filtered through 3 stages</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ LEDGER PROOF ============ -->
+  <section data-roles="consumer retailer regulator internal">
+    <h2>Proof of record</h2>
+    <p class="section-sub">This passport is anchored on a permissioned blockchain (Hyperledger Fabric). Anyone can check that the data hasn't been changed since it was recorded.</p>
+    <div class="ledger">
+      <div class="lrow"><span class="k">Network</span><span class="v">stabledpp-dairy · channel bamul-trace</span></div>
+      <div class="lrow"><span class="k">Passport ID</span><span class="v">dpp:ghee:PK-0915-L2-04</span></div>
+      <div class="lrow"><span class="k">Latest block</span><span class="v">#184,226</span></div>
+      <div class="lrow"><span class="k">Data hash</span><span class="v" id="dataHash">9f2c4e1a7b…d03e88</span></div>
+      <div class="lrow"><span class="k">Endorsed by</span><span class="v">BAMUL Dairy · QA Lab · Logistics peer</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="verifyBtn">Verify this passport</button>
+      <button class="btn ghost" id="shareBtn">Share</button>
+    </div>
+    <div class="verify-result" id="verifyResult" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ FEEDBACK ============ -->
+  <section data-roles="consumer">
+    <h2>Questions or a concern?</h2>
+    <p class="section-sub">Reports are linked to this exact batch, so they reach the right team quickly.</p>
+    <div class="actions" style="margin-top:0">
+      <button class="btn ghost">Report a quality issue</button>
+      <button class="btn ghost">Rate this product</button>
+    </div>
+  </section>
+
+  <div class="footer">
+    <span class="sample-flag">ILLUSTRATIVE SAMPLE</span><br><br>
+    StableDPP · Digital Product Passport<br>
+    All figures, IDs, hashes and certificates on this page are sample data, not an actual product record.
+  </div>
+</main>
+
+<script>
+(function(){
+  /* ---------- Freshness ---------- */
+  var mfd = new Date('2026-09-15'), exp = new Date('2027-09-15'), now = new Date();
+  var total = exp - mfd, used = Math.min(Math.max(now - mfd, 0), total);
+  var pct = Math.round(used / total * 100);
+  var daysLeft = Math.max(Math.ceil((exp - now) / 864e5), 0);
+  document.getElementById('freshBar').style.width = (100 - pct) + '%';
+  document.getElementById('freshUsed').textContent = 'Packed ' + Math.floor(used / 864e5) + ' days ago';
+  document.getElementById('freshLeft').textContent = daysLeft + ' days of shelf life left';
+
+  /* ---------- Traceability tree ---------- */
+  var tree = {
+    lvl:'Pack batch', name:'PK-0915-L2-04', qty:'3,960 packs', kids:[
+      {lvl:'Ghee tank', name:'GT-03-0914', qty:'1,986.50 kg', kids:[
+        {lvl:'Butter lot', name:'BUT-0914-01', qty:'2,400.66 kg', kids:[
+          {lvl:'Cream batch', name:'CRD-0914-01', qty:'4,970 kg · 40% fat', kids:[
+            {lvl:'Milk tanker', name:'KA-51-T-4412', qty:'8,200 L · 12 Sep', kids:[
+              {lvl:'Society', name:'Hoskote Dairy Co-op', qty:'1,450 L', leaf:'86 farmers · avg fat 4.3% · SNF 8.6%'},
+              {lvl:'Society', name:'Anugondanahalli Co-op', qty:'1,120 L', leaf:'64 farmers · avg fat 4.2% · SNF 8.5%'},
+              {lvl:'Society', name:'+ 5 more societies', qty:'5,630 L', leaf:'312 farmers'}
+            ]},
+            {lvl:'Milk tanker', name:'KA-53-T-1078', qty:'7,900 L · 12 Sep', kids:[
+              {lvl:'Society', name:'Devanahalli Co-op', qty:'1,610 L', leaf:'92 farmers · avg fat 4.4% · SNF 8.7%'},
+              {lvl:'Society', name:'+ 6 more societies', qty:'6,290 L', leaf:'351 farmers'}
+            ]},
+            {lvl:'Milk tankers', name:'+ 4 more tankers', qty:'≈ 31,000 L · 12–13 Sep', leaf:'26 societies · 1,335 farmers'}
+          ]}
+        ]}
+      ]}
+    ]
+  };
+  function build(n, open){
+    var el = document.createElement('div'); el.className = 'node' + (open ? ' open' : '');
+    var row = document.createElement('button'); row.className = 'row'; row.type = 'button';
+    var hasKids = !!(n.kids || n.leaf);
+    row.innerHTML = '<span>' + (hasKids ? '<span class="caret">▸</span> ' : '') +
+      '<span class="lvl">' + n.lvl + '</span><b>' + n.name + '</b></span><span class="qty">' + n.qty + '</span>';
+    row.setAttribute('aria-expanded', open ? 'true' : 'false');
+    el.appendChild(row);
+    if (hasKids){
+      var kids = document.createElement('div'); kids.className = 'kids';
+      if (n.kids) n.kids.forEach(function(k){ kids.appendChild(build(k, false)); });
+      if (n.leaf){ var lf = document.createElement('div'); lf.className = 'leaf'; lf.textContent = '👥 ' + n.leaf; kids.appendChild(lf); }
+      el.appendChild(kids);
+      row.addEventListener('click', function(){
+        el.classList.toggle('open');
+        row.setAttribute('aria-expanded', el.classList.contains('open'));
+      });
+    }
+    return el;
+  }
+  document.getElementById('tree').appendChild(build(tree, true));
+
+  /* ---------- Quality table ---------- */
+  var q = [
+    ['Moisture', '0.2%', 0.2, 0.5, 'max 0.5%'],
+    ['FFA (as oleic)', '0.6%', 0.6, 3.0, 'max 3.0%'],
+    ['BR reading at 40°C', '42.0', 42.0, 44.0, '40.0–44.0'],
+    ['RM value', '28.5', 28.5, 28.0, 'min 28.0', true],
+    ['Polenske value', '1.4', 1.4, 2.0, 'max 2.0'],
+    ['Peroxide value', '0.4', 0.4, 0.6, 'max 0.6 meq/kg'],
+    ['Baudouin test', 'Negative', 0, 1, 'must be negative'],
+    ['Aflatoxin M1', 'Not detected', 0, 1, 'below limit'],
+    ['Pesticide residues', 'Not detected', 0, 1, 'below limit']
+  ];
+  var tb = document.getElementById('qbody');
+  q.forEach(function(r){
+    var fill = r[5] ? 100 : Math.max(Math.min(r[2] / r[3] * 100, 100), 4);
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + r[0] + '<br><small style="color:var(--muted)">' + r[4] + '</small></td>' +
+      '<td><b>' + r[1] + '</b></td>' +
+      '<td class="hide-sm"><div class="meter"><span style="width:' + fill + '%"></span></div></td>' +
+      '<td><span class="pass">✓ PASS</span></td>';
+    tb.appendChild(tr);
+  });
+
+  /* ---------- Cold chain line ---------- */
+  var pts = [], seed = 7;
+  function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  for (var i = 0; i <= 64; i++){
+    var x = 40 + i * 10;
+    var base = i < 20 ? 22 : i < 42 ? 21 : i < 56 ? 25 : 23;
+    var t = base + (rnd() - 0.5) * 1.6;
+    var y = 160 - (t - 15) * (120 / 15);
+    pts.push(x.toFixed(0) + ',' + y.toFixed(1));
+  }
+  document.getElementById('tempLine').setAttribute('points', pts.join(' '));
+
+  /* ---------- Role views ---------- */
+  var notes = {
+    consumer:'Consumer view: the essentials. Sign-in unlocks deeper records for trade, regulators and internal teams.',
+    retailer:'Retailer view (signed in): adds trade data, stock for this batch and cold-chain logs.',
+    regulator:'Regulator view (signed in): adds recall readiness and full test parameters, with every record shown with its ledger proof.',
+    internal:'Dairy QA view (internal): adds SCADA and LIMS process records behind each step.'
+  };
+  var tabs = document.querySelectorAll('.tab');
+  function setRole(role){
+    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.role === role); t.setAttribute('aria-selected', t.dataset.role === role); });
+    document.querySelectorAll('section[data-roles]').forEach(function(s){
+      s.hidden = s.dataset.roles.split(' ').indexOf(role) === -1;
+    });
+    document.getElementById('roleNote').textContent = notes[role];
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ setRole(t.dataset.role); }); });
+  setRole('consumer');
+
+  /* ---------- Proof chips ---------- */
+  document.querySelectorAll('.proof').forEach(function(b){
+    b.addEventListener('click', function(){
+      var orig = b.innerHTML;
+      b.innerHTML = '✓ Event verified · tx <span class="mono">' + b.dataset.tx + '</span>';
+      setTimeout(function(){ b.innerHTML = orig; }, 2500);
+    });
+  });
+
+  /* ---------- Verify passport ---------- */
+  var vb = document.getElementById('verifyBtn'), vr = document.getElementById('verifyResult');
+  vb.addEventListener('click', function(){
+    vb.disabled = true; vr.style.color = 'var(--muted)';
+    var steps = ['Fetching record from ledger…', 'Recomputing data hash…', 'Checking endorsements…'];
+    var i = 0;
+    (function next(){
+      if (i < steps.length){ vr.textContent = steps[i++]; setTimeout(next, 650); return; }
+      vr.style.color = 'var(--green)';
+      vr.innerHTML = '<b>✓ Verified.</b> The hash matches block #184,226 and the record is endorsed by 3 of 3 peers. (Simulated in this sample.)';
+      vb.disabled = false;
+    })();
+  });
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    vr.style.color = 'var(--muted)';
+    vr.textContent = 'In production this shares the passport link: id.stabledpp.com/01/08900000000000/10/PK-0915-L2-04';
+  });
+
+  /* ---------- Language toggle (sample strings) ---------- */
+  var i18n = {
+    en:{dpp:'Digital Product Passport', verified:'Verified passport', title:'Pure Ghee', released:'Quality released',
+        anchored:'Anchored on ledger', norecall:'No active recall', batch:'Batch number', mfd:'Manufacturing date',
+        exp:'Expiry date', loc:'Manufacturing location', shelf:'Shelf life'},
+    kn:{dpp:'ಡಿಜಿಟಲ್ ಉತ್ಪನ್ನ ಪಾಸ್‌ಪೋರ್ಟ್', verified:'ಪರಿಶೀಲಿಸಿದ ಪಾಸ್‌ಪೋರ್ಟ್', title:'ಶುದ್ಧ ತುಪ್ಪ', released:'ಗುಣಮಟ್ಟ ಅನುಮೋದಿತ',
+        anchored:'ಲೆಡ್ಜರ್‌ನಲ್ಲಿ ದಾಖಲಾಗಿದೆ', norecall:'ಯಾವುದೇ ಹಿಂಪಡೆಯುವಿಕೆ ಇಲ್ಲ', batch:'ಬ್ಯಾಚ್ ಸಂಖ್ಯೆ', mfd:'ತಯಾರಿಕೆಯ ದಿನಾಂಕ',
+        exp:'ಅವಧಿ ಮುಕ್ತಾಯ ದಿನಾಂಕ', loc:'ತಯಾರಿಕಾ ಸ್ಥಳ', shelf:'ಬಳಕೆಯ ಅವಧಿ'}
+  };
+  document.querySelectorAll('.lang button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.lang button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      var d = i18n[b.dataset.lang];
+      document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = d[el.dataset.i18n]; });
+      document.documentElement.lang = b.dataset.lang;
+    });
+  });
+})();
+</script>
+</body>
+</html>
